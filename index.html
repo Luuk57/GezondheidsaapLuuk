@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Dialyse Monitor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Vocht & Dialyse Monitor</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192x192.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; max-width: 720px; margin-inline: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 36px; height: 36px; border-radius: 9px; }
+    h1 { font-size: 1.3rem; margin: 0; color: var(--primary); }
+    .install-btn { padding: 7px 12px; border-radius: 8px; border: 1px solid var(--primary); background: #f0fdfa; color: var(--primary); font-weight: 700; font-size: 0.82rem; cursor: pointer; display: none; }
+    .url-bar { display: flex; gap: 8px; align-items: center; background: #fff; border: 1px solid var(--border); padding: 10px 12px; border-radius: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .url-bar input { flex: 1; min-width: 200px; padding: 7px 10px; font-size: 0.88rem; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; border-bottom: 2px solid var(--border); padding-bottom: 8px; flex-wrap: wrap; }
+    .tab { padding: 8px 14px; border-radius: 8px; border: none; background: #e2e8f0; font-weight: 600; cursor: pointer; }
+    .tab.active { background: var(--primary); color: #fff; }
+    .card { background: var(--card); border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 16px; }
+    .droog-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f0fdfa; border: 1px solid #99f6e4; padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .droog-bar input { width: 105px; padding: 6px 8px; font-weight: 700; text-align: right; }
+    .btn-small { padding: 7px 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    .btn-secondary { padding: 7px 12px; background: #e2e8f0; color: var(--text); border: none; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; margin-top: 12px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; background: #fff; }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.4; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    @media (max-width: 520px) { .row-2, .row-3 { grid-template-columns: 1fr; } }
+    .uf-preview { margin-top: 14px; padding: 12px; border-radius: 8px; font-weight: 700; text-align: center; background: #f1f5f9; }
+    .uf-sub { display: block; font-size: 0.78rem; font-weight: 500; margin-top: 3px; opacity: 0.9; }
+    .uf-groen { background: #dcfce7; color: #166534; }
+    .uf-oranje { background: #ffedd5; color: #9a3412; }
+    .uf-rood { background: #fee2e2; color: #991b1b; }
+    .bd-preview { margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    @media (max-width: 520px) { .bd-preview { grid-template-columns: 1fr; } }
+    .bd-box { padding: 10px; border-radius: 8px; background: #f1f5f9; font-weight: 700; font-size: 0.88rem; }
+    .bd-box small { display: block; font-weight: 500; font-size: 0.74rem; margin-top: 2px; }
+    button.submit { width: 100%; margin-top: 16px; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button.submit:disabled { opacity: 0.6; }
+    .zoek-balk { display: flex; gap: 8px; align-items: center; margin-top: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .zoek-balk input[type="date"], .zoek-balk input[type="text"] { flex: 1; min-width: 150px; padding: 8px 10px; font-size: 0.9rem; }
+    .sessie-kaart { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: #fafafa; }
+    .sessie-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; color: var(--primary); margin-bottom: 6px; }
+    .sessie-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.85rem; }
+    .sessie-item { background: #fff; padding: 8px; border-radius: 6px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { padding: 8px 5px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { font-weight: 600; color: #475569; }
+    .badge { padding: 2px 6px; border-radius: 6px; font-weight: 700; display: inline-block; }
+    .acties { display: flex; gap: 4px; }
+    .icon-btn { border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 4px 7px; cursor: pointer; font-size: 0.9rem; }
+    .icon-btn:hover { background: #f1f5f9; }
+    .icon-btn.del:hover { background: #fee2e2; border-color: #fca5a5; }
+    .bewerk-banner { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; display: none; justify-content: space-between; align-items: center; font-size: 0.88rem; font-weight: 600; }
+    .verborgen { display: none; }
+    .verpl-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .verpl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid #cbd5e1; background: #fff; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+    .verpl-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .verpl-beheer { margin-top: 12px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; }
+    .verpl-add-row { display: flex; gap: 8px; margin-top: 6px; }
+    .verpl-add-row input { padding: 8px 10px; font-size: 0.9rem; }
+    .verpl-lijst { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .verpl-tag { display: inline-flex; align-items: center; gap: 6px; background: #e2e8f0; color: #0f172a; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    .verpl-tag button { border: none; background: transparent; color: #dc2626; font-weight: 700; cursor: pointer; padding: 0 2px; font-size: 1rem; }
+    .pill-mini { display: inline-block; background: #ccfbf1; color: #115e59; padding: 2px 7px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; margin: 1px 2px 1px 0; }
+    .ml-knoppen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    @media (min-width: 520px) { .ml-knoppen { grid-template-columns: repeat(6, 1fr); } }
+    .ml-btn { padding: 10px 6px; border-radius: 10px; border: 1.5px solid #99f6e4; background: #f0fdfa; color: #0f766e; font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .ml-btn.actief { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .progress-wrap { margin-top: 12px; }
+    .progress-header { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 22px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; transition: width 0.25s ease, background-color 0.25s ease; border-radius: 999px; }
+    .fill-groen { background: #16a34a; }
+    .fill-oranje { background: #ea580c; }
+    .fill-rood { background: #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img src="./icons/icon-192x192.png" alt="Dialyse Monitor icoon">
+      <h1>Vocht & Dialyse Monitor</h1>
+    </div>
+    <button id="btnInstallPwa" class="install-btn" onclick="installeerPwa()">Installeer app</button>
+  </div>
+
+  <div class="url-bar">
+    <input type="url" id="appsScriptUrl" placeholder="Plak hier je Apps Script Web-app URL (.../exec) voor Google Sheets sync...">
+    <button type="button" class="btn-small" onclick="koppelAppsScript()">Koppel & Sync</button>
+  </div>
+
+  <div class="tabs">
+    <button id="tabBtn-gewicht" class="tab active" onclick="wisselTab('gewicht')">Gewicht & UF</button>
+    <button id="tabBtn-bloeddruk" class="tab" onclick="wisselTab('bloeddruk')">Bloeddruk & Hartslag</button>
+    <button id="tabBtn-verslag" class="tab" onclick="wisselTab('verslag')">Verslag</button>
+    <button id="tabBtn-vochtintake" class="tab" onclick="wisselTab('vochtintake')">Vochtintake</button>
+  </div>
+
+  <!-- TAB 1: GEWICHT & UF -->
+  <div id="tab-gewicht">
+    <div class="droog-bar">
+      <div>
+        <strong style="font-size:0.9rem;">Instelling: Drooggewicht (kg)</strong>
+        <div style="font-size:0.75rem; color:var(--muted);">Opgeslagen in Google Sheets (Instellingen)</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="drooggewichtInput" step="0.1" oninput="berekenVoorbeeld()">
+        <button id="btnDroog" class="btn-small" onclick="opslaanDrooggewicht()">Bewaar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="bewerkBanner" class="bewerk-banner">
+        <span id="bewerkTekst">Regel bewerken</span>
+        <button type="button" class="btn-secondary" onclick="annuleerBewerken()">Annuleren</button>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="status" style="margin-top:0;">Status</label>
+          <select id="status" onchange="berekenVoorbeeld()">
+            <option value="Voor dialyse">Voor dialyse</option>
+            <option value="Na dialyse">Na dialyse</option>
+            <option value="Thuis">Thuis</option>
+            <option value="Ziekenhuis">Ziekenhuis</option>
+          </select>
+        </div>
+        <div>
+          <label for="tijdstip" style="margin-top:0;">Tijdstip meting</label>
+          <input type="datetime-local" id="tijdstip" onchange="berekenVoorbeeld()">
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div>
+          <label for="gewicht">Gewicht (kg)</label>
+          <input type="number" id="gewicht" step="0.1" placeholder="Bijv. 112.4" oninput="berekenVoorbeeld()">
+        </div>
+        <div>
+          <label for="ufIngesteld">Uf ingesteld (optioneel)</label>
+          <input type="number" id="ufIngesteld" step="0.1" placeholder="Bijv. 3.5">
+        </div>
+      </div>
+
+      <div id="ufPreview" class="uf-preview">Vul gewicht in voor UF-advies</div>
+      <button id="btnOpslaan" class="submit" onclick="opslaan()">Opslaan in Google Sheets</button>
+    </div>
+
+    <div class="card">
+      <strong>Dialysesessies (Voor & Na gekoppeld)</strong>
+      <div id="sessiesContainer" style="margin-top:10px;">Geen dialysesessies gevonden.</div>
+    </div>
+
+    <div class="card">
+      <strong>Overzicht gewicht & UF</strong>
+      <div class="zoek-balk">
+        <input type="date" id="zoekDatum" onchange="pasFilterToe()">
+        <input type="text" id="zoekTekst" placeholder="Zoek op datum of sessie..." oninput="pasFilterToe()">
+        <button type="button" class="btn-secondary" onclick="wisZoekfilter()">Wis</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr><th>Tijdstip</th><th>Sessie</th><th>Gewicht</th><th>Status</th><th>Uf ber.</th><th>Uf ing.</th><th>Actie</th></tr>
+          </thead>
+          <tbody id="tabelBody"><tr><td colspan="7">Nog geen metingen.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: BLOEDDRUK & HARTSLAG -->
+  <div id="tab-bloeddruk" class="verborgen">
+    <div class="card">
+      <div id="bdBewerkBanner" class="bewerk-banner">
+        <span id="bdBewerkTekst">Bloeddrukregel bewerken</span>
+        <button type="button" class="btn-secondary" onclick="annuleerBdBewerken()">Annuleren</button>
+      </div>
+      <label for="bdTijdstip" style="margin-top:0;">Tijdstip</label>
+      <input type="datetime-local" id="bdTijdstip">
+      <div class="row-3">
+        <div><label for="bovendruk">Bovendruk (mmHg)</label><input type="number" id="bovendruk" oninput="updateBdPreview()"></div>
+        <div><label for="onderdruk">Onderdruk (mmHg)</label><input type="number" id="onderdruk" oninput="updateBdPreview()"></div>
+        <div><label for="hartslag">Hartslag (bpm)</label><input type="number" id="hartslag" oninput="updateBdPreview()"></div>
+      </div>
+      <div class="bd-preview">
+        <div id="prevSys" class="bd-box">Bovendruk: -<small>90–140 groen</small></div>
+        <div id="prevDia" class="bd-box">Onderdruk: -<small>50–90 groen</small></div>
+        <div id="prevHr" class="bd-box">Hartslag: -<small>50–100 groen</small></div>
+      </div>
+      <button id="btnBdOpslaan" class="submit" onclick="opslaanBloeddruk()">Opslaan in tabblad Bloeddruk</button>
+    </div>
+
+    <div class="card">
+      <strong>Overzicht bloeddruk & hartslag</strong>
+      <div class="zoek-balk">
+        <input type="date" id="bdZoekDatum" onchange="pasBdFilterToe()">
+        <input type="text" id="bdZoekTekst" placeholder="Zoek op datum..." oninput="pasBdFilterToe()">
+        <button type="button" class="btn-secondary" onclick="wisBdZoekfilter()">Wis</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Tijdstip</th><th>Bovendruk</th><th>Onderdruk</th><th>Hartslag</th><th>Actie</th></tr></thead>
+          <tbody id="bdTabelBody"><tr><td colspan="5">Nog geen metingen.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: VERSLAG -->
+  <div id="tab-verslag" class="verborgen">
+    <div class="card">
+      <div id="vsBewerkBanner" class="bewerk-banner">
+        <span id="vsBewerkTekst">Verslagregel bewerken</span>
+        <button type="button" class="btn-secondary" onclick="annuleerVsBewerken()">Annuleren</button>
+      </div>
+      <label for="vsTijdstip" style="margin-top:0;">Tijdstip</label>
+      <input type="datetime-local" id="vsTijdstip">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+        <label style="margin:0;">Verpleging (meerdere opties mogelijk)</label>
+        <button type="button" class="btn-secondary" style="padding:4px 9px; font-size:0.78rem;" onclick="toggleVerplegingBeheer()">Namen beheren</button>
+      </div>
+      <div id="verplChips" class="verpl-chips"></div>
+      <div id="verplBeheerPanel" class="verpl-beheer verborgen">
+        <strong style="font-size:0.85rem;">Namen invoegen of verwijderen</strong>
+        <div class="verpl-add-row">
+          <input type="text" id="nieuweVerplNaam" placeholder="Nieuwe naam..." onkeydown="if(event.key==='Enter'){event.preventDefault(); voegNaamToe();}">
+          <button type="button" id="btnAddVerpl" class="btn-small" onclick="voegNaamToe()">Toevoegen</button>
+        </div>
+        <div id="verplBeheerLijst" class="verpl-lijst"></div>
+      </div>
+      <label for="verslagTekst">Verslag / opmerkingen</label>
+      <textarea id="verslagTekst" placeholder="Schrijf hier het verslag..."></textarea>
+      <button id="btnVsOpslaan" class="submit" onclick="opslaanVerslag()">Opslaan in tabblad Verslag</button>
+    </div>
+
+    <div class="card">
+      <strong>Overzicht verslagen</strong>
+      <div class="zoek-balk">
+        <input type="date" id="vsZoekDatum" onchange="pasVsFilterToe()">
+        <input type="text" id="vsZoekTekst" placeholder="Zoek op datum, naam of tekst..." oninput="pasVsFilterToe()">
+        <button type="button" class="btn-secondary" onclick="wisVsZoekfilter()">Wis</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Tijdstip</th><th>Verpleging</th><th>Verslag</th><th>Actie</th></tr></thead>
+          <tbody id="vsTabelBody"><tr><td colspan="4">Nog geen verslagen.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: VOCHTINTAKE -->
+  <div id="tab-vochtintake" class="verborgen">
+    <div class="droog-bar">
+      <div>
+        <strong style="font-size:0.9rem;">Instelling: Daglimiet vocht (ml)</strong>
+        <div style="font-size:0.75rem; color:var(--muted);">Standaard 1000 ml</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="number" id="vochtlimietInput" step="50" min="50" oninput="updateVochtProgress()">
+        <button id="btnLimiet" class="btn-small" onclick="opslaanVochtlimiet()">Bewaar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-wrap" style="margin-top:0;">
+        <div class="progress-header">
+          <span id="vochtProgressLabel">Vandaag: 0 / 1000 ml</span>
+          <span id="vochtProgressPct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="vochtProgressFill" class="progress-fill fill-groen"></div>
+        </div>
+        <div id="vochtResterend" style="font-size:0.8rem; color:var(--muted); margin-top:5px;">Nog 1000 ml over</div>
+      </div>
+
+      <label style="margin-top:16px;">Vaste hoeveelheden (ml)</label>
+      <div class="ml-knoppen">
+        <button type="button" class="ml-btn" data-ml="75" onclick="kiesVasteMl(75, this)">75 ml</button>
+        <button type="button" class="ml-btn" data-ml="100" onclick="kiesVasteMl(100, this)">100 ml</button>
+        <button type="button" class="ml-btn" data-ml="130" onclick="kiesVasteMl(130, this)">130 ml</button>
+        <button type="button" class="ml-btn" data-ml="150" onclick="kiesVasteMl(150, this)">150 ml</button>
+        <button type="button" class="ml-btn" data-ml="200" onclick="kiesVasteMl(200, this)">200 ml</button>
+        <button type="button" class="ml-btn" data-ml="330" onclick="kiesVasteMl(330, this)">330 ml</button>
+      </div>
+
+      <div class="row-2">
+        <div><label for="customMl">Custom hoeveelheid (ml)</label><input type="number" id="customMl" step="5" min="1" oninput="onCustomMlInput()"></div>
+        <div><label for="viTijdstip">Datum & tijd</label><input type="datetime-local" id="viTijdstip" onchange="updateVochtProgress()"></div>
+      </div>
+      <button id="btnViOpslaan" class="submit" onclick="opslaanVochtintake()">Opslaan in tabblad Vochtintake</button>
+    </div>
+
+    <div class="card">
+      <strong>Overzicht vochtintake</strong>
+      <div class="zoek-balk">
+        <input type="date" id="viZoekDatum" onchange="pasViFilterToe()">
+        <input type="text" id="viZoekTekst" placeholder="Zoek op datum of tijd..." oninput="pasViFilterToe()">
+        <button type="button" class="btn-secondary" onclick="wisViZoekfilter()">Wis</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Datum</th><th>Tijd</th><th>Hoeveel</th><th>Actie</th></tr></thead>
+          <tbody id="viTabelBody"><tr><td colspan="4">Nog geen vochtintake.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btnInstallPwa').style.display = 'inline-block';
+    });
+
+    function installeerPwa() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.finally(() => {
+        deferredPrompt = null;
+        document.getElementById('btnInstallPwa').style.display = 'none';
+      });
+    }
+
+    const STORAGE_URL_KEY = 'dialyse_pwa_exec_url';
+    const STORAGE_CACHE_KEY = 'dialyse_pwa_data_cache';
+
+    let huidigDrooggewicht = 109.0;
+    let huidigVochtlimiet = 1000;
+    let vandaagIsoStr = '';
+    let gekozenHoeveelMl = null;
+    let alleMetingen = [], alleBloeddruk = [], alleVerslagen = [], alleVochtintakes = [], verplegingNamen = [];
+    let geselecteerdeVerpleging = [];
+    let bewerkRijNummer = null, bdBewerkRijNummer = null, vsBewerkRijNummer = null;
+
+    function getExecUrl() {
+      return document.getElementById('appsScriptUrl').value.trim();
+    }
+
+    function koppelAppsScript() {
+      const url = getExecUrl();
+      if (!url) { alert('Plak eerst je Apps Script Web-app URL.'); return; }
+      localStorage.setItem(STORAGE_URL_KEY, url);
+      apiCall('getInitialData', {}).then(renderAlles).catch(err => alert('Verbinding mislukt: ' + err.message));
+    }
+
+    function apiCall(action, payload) {
+      const url = getExecUrl();
+      if (!url) {
+        return Promise.reject(new Error('Geen Apps Script URL gekoppeld.'));
+      }
+      return fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action, payload })
+      })
+      .then(r => r.json())
+      .then(res => {
+        if (!res.ok) throw new Error(res.error || 'Serverfout');
+        return res.data;
+      });
+    }
+
+    function wisselTab(tabNaam) {
+      ['gewicht', 'bloeddruk', 'verslag', 'vochtintake'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('verborgen', tabNaam !== t);
+        document.getElementById('tabBtn-' + t).classList.toggle('active', tabNaam === t);
+      });
+    }
+
+    function zetHuidigeTijdInInput() {
+      const nu = new Date();
+      nu.setMinutes(nu.getMinutes() - nu.getTimezoneOffset());
+      const isoLocal = nu.toISOString().slice(0, 16);
+      ['tijdstip', 'bdTijdstip', 'vsTijdstip', 'viTijdstip'].forEach(id => {
+        document.getElementById(id).value = isoLocal;
+      });
+      if (!vandaagIsoStr) vandaagIsoStr = isoLocal.slice(0, 10);
+    }
+
+    function isNachtTijdstip(tijdStr) {
+      const d = tijdStr ? new Date(tijdStr) : new Date();
+      return d.getHours() >= 21 || d.getHours() < 7;
+    }
+
+    function ufKleurKlasse(uf) {
+      if (uf >= 4.5) return 'uf-rood';
+      if (uf >= 4.0) return 'uf-oranje';
+      return 'uf-groen';
+    }
+    function sysKleurKlasse(sys) {
+      const n = Number(sys);
+      if (isNaN(n)) return '';
+      if (n < 90 || n >= 180) return 'uf-rood';
+      if (n > 140) return 'uf-oranje';
+      return 'uf-groen';
+    }
+    function diaKleurKlasse(dia) {
+      const n = Number(dia);
+      if (isNaN(n)) return '';
+      if (n < 50 || n >= 110) return 'uf-rood';
+      if (n > 90) return 'uf-oranje';
+      return 'uf-groen';
+    }
+    function hrKleurKlasse(hr) {
+      const n = Number(hr);
+      if (isNaN(n)) return '';
+      if (n > 120) return 'uf-rood';
+      if (n < 50 || n > 100) return 'uf-oranje';
+      return 'uf-groen';
+    }
+
+    function updateBdPreview() {
+      const sys = document.getElementById('bovendruk').value;
+      const dia = document.getElementById('onderdruk').value;
+      const hr = document.getElementById('hartslag').value;
+      document.getElementById('prevSys').className = 'bd-box ' + (sys !== '' ? sysKleurKlasse(sys) : '');
+      document.getElementById('prevSys').innerHTML = `Bovendruk: ${sys !== '' ? sys + ' mmHg' : '-'}<small>90–140 groen</small>`;
+      document.getElementById('prevDia').className = 'bd-box ' + (dia !== '' ? diaKleurKlasse(dia) : '');
+      document.getElementById('prevDia').innerHTML = `Onderdruk: ${dia !== '' ? dia + ' mmHg' : '-'}<small>50–90 groen</small>`;
+      document.getElementById('prevHr').className = 'bd-box ' + (hr !== '' ? hrKleurKlasse(hr) : '');
+      document.getElementById('prevHr').innerHTML = `Hartslag: ${hr !== '' ? hr + ' bpm' : '-'}<small>50–100 groen</small>`;
+    }
+
+    function berekenVoorbeeld() {
+      const gewicht = parseFloat(document.getElementById('gewicht').value);
+      const droog = parseFloat(document.getElementById('drooggewichtInput').value) || huidigDrooggewicht;
+      const status = document.getElementById('status').value;
+      const tijdStr = document.getElementById('tijdstip').value;
+      const box = document.getElementById('ufPreview');
+
+      if (status !== 'Voor dialyse' || isNaN(gewicht)) {
+        box.className = 'uf-preview';
+        box.innerHTML = status === 'Voor dialyse' ? 'Vul gewicht in voor UF-advies' : 'Geen UF-berekening bij deze status';
+        return;
+      }
+      const nacht = isNachtTijdstip(tijdStr);
+      const uf = Math.round((gewicht - droog + (nacht ? 0.3 : 0.0)) * 100) / 100;
+      box.className = 'uf-preview ' + ufKleurKlasse(uf);
+      box.innerHTML = `Uf berekend: ${uf.toFixed(2)} L<span class="uf-sub">${nacht ? 'Nacht (21:00–07:00): +0,3 L' : 'Buiten 21:00–07:00: zonder +0,3 L'}</span>`;
+    }
+
+    function opslaanDrooggewicht() {
+      const val = parseFloat(document.getElementById('drooggewichtInput').value);
+      if (isNaN(val) || val <= 0) { alert('Ongeldig drooggewicht.'); return; }
+      apiCall('setDrooggewicht', { drooggewicht: val }).then(renderAlles).catch(e => alert(e.message));
+    }
+
+    function kiesVasteMl(ml, el) {
+      gekozenHoeveelMl = ml;
+      document.getElementById('customMl').value = '';
+      document.querySelectorAll('.ml-btn').forEach(b => b.classList.remove('actief'));
+      if (el) el.classList.add('actief');
+    }
+
+    function onCustomMlInput() {
+      const val = parseFloat(document.getElementById('customMl').value);
+      document.querySelectorAll('.ml-btn').forEach(b => b.classList.remove('actief'));
+      gekozenHoeveelMl = (!isNaN(val) && val > 0) ? val : null;
+    }
+
+    function opslaanVochtlimiet() {
+      const val = parseFloat(document.getElementById('vochtlimietInput').value);
+      if (isNaN(val) || val <= 0) { alert('Ongeldig limiet.'); return; }
+      apiCall('setVochtlimiet', { vochtlimiet: val }).then(renderAlles).catch(e => alert(e.message));
+    }
+
+    function updateVochtProgress() {
+      const limiet = parseFloat(document.getElementById('vochtlimietInput').value) || huidigVochtlimiet || 1000;
+      const viTijd = document.getElementById('viTijdstip').value;
+      const peilIso = (viTijd && viTijd.length >= 10) ? viTijd.slice(0, 10) : vandaagIsoStr;
+      const totaalMl = alleVochtintakes.filter(i => i.isoDatum === peilIso).reduce((s, i) => s + (Number(i.hoeveel) || 0), 0);
+      const pct = limiet > 0 ? Math.round((totaalMl / limiet) * 100) : 0;
+      document.getElementById('vochtProgressLabel').textContent = `${peilIso === vandaagIsoStr ? 'Vandaag' : peilIso}: ${totaalMl} / ${limiet} ml`;
+      document.getElementById('vochtProgressPct').textContent = `${pct}%`;
+      const fill = document.getElementById('vochtProgressFill');
+      fill.style.width = `${Math.min(pct, 100)}%`;
+      fill.className = 'progress-fill ' + (pct > 100 ? 'fill-rood' : (pct >= 80 ? 'fill-oranje' : 'fill-groen'));
+      const rest = limiet - totaalMl;
+      document.getElementById('vochtResterend').textContent = rest >= 0 ? `Nog ${rest} ml over binnen limiet` : `${Math.abs(rest)} ml boven het daglimiet!`;
+    }
+
+    function opslaanVochtintake() {
+      const customVal = parseFloat(document.getElementById('customMl').value);
+      const hoeveel = (!isNaN(customVal) && customVal > 0) ? customVal : gekozenHoeveelMl;
+      if (!hoeveel || hoeveel <= 0) { alert('Kies een hoeveelheid of vul een custom waarde in.'); return; }
+      apiCall('voegVochtintakeToe', { hoeveel, tijdstip: document.getElementById('viTijdstip').value })
+        .then(data => {
+          renderAlles(data);
+          gekozenHoeveelMl = null;
+          document.getElementById('customMl').value = '';
+          document.querySelectorAll('.ml-btn').forEach(b => b.classList.remove('actief'));
+          zetHuidigeTijdInInput();
+        })
+        .catch(e => alert(e.message));
+    }
+
+    function verwijderViRegel(rij, label) {
+      if (!confirm(`Verwijder ${label}?`)) return;
+      apiCall('verwijderVochtintake', { rij }).then(renderAlles).catch(e => alert(e.message));
+    }
+
+    function toggleVerplegingBeheer() { document.getElementById('verplBeheerPanel').classList.toggle('verborgen'); }
+    function toggleSelecteerVerpleging(naam) {
+      const idx = geselecteerdeVerpleging.indexOf(naam);
+      if (idx >= 0) geselecteerdeVerpleging.splice(idx, 1); else geselecteerdeVerpleging.push(naam);
+      renderVerplegingUI();
+    }
+
+    function renderVerplegingUI() {
+      const opties = [...verplegingNamen];
+      geselecteerdeVerpleging.forEach(n => { if (!opties.includes(n)) opties.push(n); });
+      document.getElementById('verplChips').innerHTML = opties.length
+        ? opties.map(n => `<button type="button" class="verpl-chip ${geselecteerdeVerpleging.includes(n) ? 'selected' : ''}" onclick="toggleSelecteerVerpleging('${n.replace(/'/g, "\'")}')">${geselecteerdeVerpleging.includes(n) ? '✓ ' : '+ '}${n}</button>`).join('')
+        : '<span style="color:var(--muted);font-size:0.85rem;">Geen namen.</span>';
+      document.getElementById('verplBeheerLijst').innerHTML = verplegingNamen.map(n => `<span class="verpl-tag">${n} <button type="button" onclick="verwijderNaam('${n.replace(/'/g, "\'")}')">×</button></span>`).join('');
+    }
+
+    function voegNaamToe() {
+      const naam = document.getElementById('nieuweVerplNaam').value.trim();
+      if (!naam) return;
+      apiCall('voegVerplegingNaamToe', { naam }).then(d => {
+        document.getElementById('nieuweVerplNaam').value = '';
+        if (!geselecteerdeVerpleging.includes(naam)) geselecteerdeVerpleging.push(naam);
+        renderAlles(d);
+      }).catch(e => alert(e.message));
+    }
+
+    function verwijderNaam(naam) {
+      if (!confirm(`Verwijder "${naam}"?`)) return;
+      apiCall('verwijderVerplegingNaam', { naam }).then(d => {
+        geselecteerdeVerpleging = geselecteerdeVerpleging.filter(n => n !== naam);
+        renderAlles(d);
+      }).catch(e => alert(e.message));
+    }
+
+    function startBewerken(rij) {
+      const item = alleMetingen.find(m => m.rij === rij);
+      if (!item) return;
+      bewerkRijNummer = item.rij;
+      document.getElementById('status').value = item.status;
+      if (item.inputTijdstip) document.getElementById('tijdstip').value = item.inputTijdstip;
+      document.getElementById('gewicht').value = item.gewicht;
+      document.getElementById('ufIngesteld').value = item.ufIngesteld !== '' ? item.ufIngesteld : '';
+      document.getElementById('bewerkBanner').style.display = 'flex';
+      document.getElementById('bewerkTekst').textContent = `Regel van ${item.tijdstip} bewerken`;
+      document.getElementById('btnOpslaan').textContent = 'Wijziging opslaan';
+      berekenVoorbeeld();
+    }
+
+    function annuleerBewerken() {
+      bewerkRijNummer = null;
+      document.getElementById('bewerkBanner').style.display = 'none';
+      document.getElementById('btnOpslaan').textContent = 'Opslaan in Google Sheets';
+      document.getElementById('gewicht').value = '';
+      document.getElementById('ufIngesteld').value = '';
+      zetHuidigeTijdInInput();
+      berekenVoorbeeld();
+    }
+
+    function verwijderRegel(rij, label) {
+      if (!confirm(`Verwijder ${label}?`)) return;
+      apiCall('verwijderMeting', { rij }).then(d => { if (bewerkRijNummer === rij) annuleerBewerken(); renderAlles(d); }).catch(e => alert(e.message));
+    }
+
+    function startBdBewerken(rij) {
+      const item = alleBloeddruk.find(m => m.rij === rij);
+      if (!item) return;
+      bdBewerkRijNummer = item.rij;
+      if (item.inputTijdstip) document.getElementById('bdTijdstip').value = item.inputTijdstip;
+      document.getElementById('bovendruk').value = item.bovendruk !== '' ? item.bovendruk : '';
+      document.getElementById('onderdruk').value = item.onderdruk !== '' ? item.onderdruk : '';
+      document.getElementById('hartslag').value = item.hartslag !== '' ? item.hartslag : '';
+      document.getElementById('bdBewerkBanner').style.display = 'flex';
+      document.getElementById('bdBewerkTekst').textContent = `Bloeddruk van ${item.tijdstip} bewerken`;
+      document.getElementById('btnBdOpslaan').textContent = 'Wijziging opslaan';
+      updateBdPreview();
+    }
+
+    function annuleerBdBewerken() {
+      bdBewerkRijNummer = null;
+      document.getElementById('bdBewerkBanner').style.display = 'none';
+      document.getElementById('btnBdOpslaan').textContent = 'Opslaan in tabblad Bloeddruk';
+      ['bovendruk', 'onderdruk', 'hartslag'].forEach(id => document.getElementById(id).value = '');
+      zetHuidigeTijdInInput();
+      updateBdPreview();
+    }
+
+    function verwijderBdRegel(rij, label) {
+      if (!confirm(`Verwijder ${label}?`)) return;
+      apiCall('verwijderBloeddruk', { rij }).then(d => { if (bdBewerkRijNummer === rij) annuleerBdBewerken(); renderAlles(d); }).catch(e => alert(e.message));
+    }
+
+    function startVsBewerken(rij) {
+      const item = alleVerslagen.find(v => v.rij === rij);
+      if (!item) return;
+      vsBewerkRijNummer = item.rij;
+      if (item.inputTijdstip) document.getElementById('vsTijdstip').value = item.inputTijdstip;
+      geselecteerdeVerpleging = [...(item.verplegingLijst || [])];
+      document.getElementById('verslagTekst').value = item.tekst || '';
+      document.getElementById('vsBewerkBanner').style.display = 'flex';
+      document.getElementById('vsBewerkTekst').textContent = `Verslag van ${item.tijdstip} bewerken`;
+      document.getElementById('btnVsOpslaan').textContent = 'Wijziging opslaan';
+      renderVerplegingUI();
+    }
+
+    function annuleerVsBewerken() {
+      vsBewerkRijNummer = null;
+      document.getElementById('vsBewerkBanner').style.display = 'none';
+      document.getElementById('btnVsOpslaan').textContent = 'Opslaan in tabblad Verslag';
+      geselecteerdeVerpleging = [];
+      document.getElementById('verslagTekst').value = '';
+      zetHuidigeTijdInInput();
+      renderVerplegingUI();
+    }
+
+    function verwijderVsRegel(rij, label) {
+      if (!confirm(`Verwijder ${label}?`)) return;
+      apiCall('verwijderVerslag', { rij }).then(d => { if (vsBewerkRijNummer === rij) annuleerVsBewerken(); renderAlles(d); }).catch(e => alert(e.message));
+    }
+
+    function filterOpDatumEnTekst(lijst, datumPickerVal, tekstVal) {
+      let nlDatum = '';
+      if (datumPickerVal) {
+        const p = datumPickerVal.split('-');
+        if (p.length === 3) nlDatum = `${p[2]}-${p[1]}-${p[0]}`;
+      }
+      const q = (tekstVal || '').trim().toLowerCase();
+      return lijst.filter(r => {
+        const mD = !datumPickerVal || (r.datumZoek && r.datumZoek.includes(datumPickerVal)) || (nlDatum && r.tijdstip.includes(nlDatum));
+        const mT = !q || r.tijdstip.toLowerCase().includes(q) || (r.sessie && r.sessie.toLowerCase().includes(q)) || (r.status && r.status.toLowerCase().includes(q)) || (r.verpleging && r.verpleging.toLowerCase().includes(q)) || (r.tekst && r.tekst.toLowerCase().includes(q));
+        return mD && mT;
+      });
+    }
+
+    function wisZoekfilter() { document.getElementById('zoekDatum').value = ''; document.getElementById('zoekTekst').value = ''; pasFilterToe(); }
+    function wisBdZoekfilter() { document.getElementById('bdZoekDatum').value = ''; document.getElementById('bdZoekTekst').value = ''; pasBdFilterToe(); }
+    function wisVsZoekfilter() { document.getElementById('vsZoekDatum').value = ''; document.getElementById('vsZoekTekst').value = ''; pasVsFilterToe(); }
+    function wisViZoekfilter() { document.getElementById('viZoekDatum').value = ''; document.getElementById('viZoekTekst').value = ''; pasViFilterToe(); }
+
+    function pasFilterToe() {
+      const f = filterOpDatumEnTekst(alleMetingen, document.getElementById('zoekDatum').value, document.getElementById('zoekTekst').value);
+      renderSessies(f);
+      document.getElementById('tabelBody').innerHTML = f.length ? f.slice(0, 30).map(r => {
+        const ufHtml = r.ufBerekend !== '' ? `<span class="badge ${ufKleurKlasse(Number(r.ufBerekend))}">${Number(r.ufBerekend).toFixed(2)}</span>` : '-';
+        const lbl = `${r.tijdstip} - ${r.gewicht} kg`.replace(/'/g, "\'");
+        return `<tr><td>${r.tijdstip}</td><td>${r.sessie}</td><td>${r.gewicht} kg</td><td>${r.status}</td><td>${ufHtml}</td><td>${r.ufIngesteld !== '' ? r.ufIngesteld : '-'}</td><td><div class="acties"><button type="button" class="icon-btn" onclick="startBewerken(${r.rij})">✏️</button><button type="button" class="icon-btn del" onclick="verwijderRegel(${r.rij}, '${lbl}')">🗑️</button></div></td></tr>`;
+      }).join('') : '<tr><td colspan="7">Geen metingen.</td></tr>';
+    }
+
+    function pasBdFilterToe() {
+      const f = filterOpDatumEnTekst(alleBloeddruk, document.getElementById('bdZoekDatum').value, document.getElementById('bdZoekTekst').value);
+      document.getElementById('bdTabelBody').innerHTML = f.length ? f.slice(0, 30).map(r => {
+        const lbl = `${r.tijdstip} - ${r.bovendruk}/${r.onderdruk}`.replace(/'/g, "\'");
+        return `<tr><td>${r.tijdstip}</td><td>${r.bovendruk !== '' ? `<span class="badge ${sysKleurKlasse(r.bovendruk)}">${r.bovendruk}</span>` : '-'}</td><td>${r.onderdruk !== '' ? `<span class="badge ${diaKleurKlasse(r.onderdruk)}">${r.onderdruk}</span>` : '-'}</td><td>${r.hartslag !== '' ? `<span class="badge ${hrKleurKlasse(r.hartslag)}">${r.hartslag}</span>` : '-'}</td><td><div class="acties"><button type="button" class="icon-btn" onclick="startBdBewerken(${r.rij})">✏️</button><button type="button" class="icon-btn del" onclick="verwijderBdRegel(${r.rij}, '${lbl}')">🗑️</button></div></td></tr>`;
+      }).join('') : '<tr><td colspan="5">Geen bloeddrukmetingen.</td></tr>';
+    }
+
+    function pasVsFilterToe() {
+      const f = filterOpDatumEnTekst(alleVerslagen, document.getElementById('vsZoekDatum').value, document.getElementById('vsZoekTekst').value);
+      document.getElementById('vsTabelBody').innerHTML = f.length ? f.slice(0, 30).map(r => {
+        const badges = (r.verplegingLijst && r.verplegingLijst.length) ? r.verplegingLijst.map(n => `<span class="pill-mini">${n}</span>`).join(' ') : '-';
+        return `<tr><td style="white-space:nowrap;">${r.tijdstip}</td><td>${badges}</td><td>${r.tekst ? r.tekst.replace(/
+/g, '<br>') : '-'}</td><td><div class="acties"><button type="button" class="icon-btn" onclick="startVsBewerken(${r.rij})">✏️</button><button type="button" class="icon-btn del" onclick="verwijderVsRegel(${r.rij}, '${r.tijdstip}')">🗑️</button></div></td></tr>`;
+      }).join('') : '<tr><td colspan="4">Geen verslagen.</td></tr>';
+    }
+
+    function pasViFilterToe() {
+      const f = filterOpDatumEnTekst(alleVochtintakes, document.getElementById('viZoekDatum').value, document.getElementById('viZoekTekst').value);
+      document.getElementById('viTabelBody').innerHTML = f.length ? f.slice(0, 40).map(r => {
+        const lbl = `${r.datum} ${r.tijd} (${r.hoeveel} ml)`.replace(/'/g, "\'");
+        return `<tr><td>${r.datum}</td><td>${r.tijd}</td><td><strong>${r.hoeveel} ml</strong></td><td><button type="button" class="icon-btn del" onclick="verwijderViRegel(${r.rij}, '${lbl}')">🗑️</button></td></tr>`;
+      }).join('') : '<tr><td colspan="4">Geen vochtintake.</td></tr>';
+    }
+
+    function renderSessies(rijen) {
+      const groepen = {};
+      rijen.forEach(r => {
+        if (r.status === 'Voor dialyse' || r.status === 'Na dialyse') {
+          const k = r.sessie || 'Sessie';
+          if (!groepen[k]) groepen[k] = { sessie: k, voor: null, na: null };
+          if (r.status === 'Voor dialyse' && !groepen[k].voor) groepen[k].voor = r;
+          if (r.status === 'Na dialyse' && !groepen[k].na) groepen[k].na = r;
+        }
+      });
+      const lijst = Object.values(groepen).slice(0, 6);
+      document.getElementById('sessiesContainer').innerHTML = lijst.length ? lijst.map(s => {
+        const diff = (s.voor && s.na) ? `Onttrokken: ${(s.voor.gewicht - s.na.gewicht).toFixed(2)} kg` : 'Sessie nog open';
+        return `<div class="sessie-kaart"><div class="sessie-header"><span>${s.sessie}</span><span>${diff}</span></div><div class="sessie-grid"><div class="sessie-item"><strong>Voor dialyse</strong><br>${s.voor ? `${s.voor.gewicht} kg (${s.voor.tijdstip.split(' ')[1] || ''})<br>UF ber.: <strong>${s.voor.ufBerekend !== '' ? Number(s.voor.ufBerekend).toFixed(2) + ' L' : '-'}</strong>` : 'Nog niet ingevuld'}</div><div class="sessie-item"><strong>Na dialyse</strong><br>${s.na ? `${s.na.gewicht} kg (${s.na.tijdstip.split(' ')[1] || ''})<br>Verschil droog: <strong>${(s.na.gewicht - huidigDrooggewicht).toFixed(2)} kg</strong>` : 'Nog niet ingevuld'}</div></div></div>`;
+      }).join('') : '<div style="color:var(--muted);font-size:0.85rem;">Geen dialysesessies.</div>';
+    }
+
+    function renderAlles(data) {
+      localStorage.setItem(STORAGE_CACHE_KEY, JSON.stringify(data));
+      if (data.vandaagIso) vandaagIsoStr = data.vandaagIso;
+      huidigDrooggewicht = data.drooggewicht ?? 109.0;
+      huidigVochtlimiet = data.vochtlimiet ?? 1000;
+      document.getElementById('drooggewichtInput').value = huidigDrooggewicht;
+      document.getElementById('vochtlimietInput').value = huidigVochtlimiet;
+      verplegingNamen = data.verplegingNamen || [];
+      alleMetingen = data.metingen || [];
+      alleBloeddruk = data.bloeddruk || [];
+      alleVerslagen = data.verslagen || [];
+      alleVochtintakes = data.vochtintakes || [];
+      renderVerplegingUI();
+      berekenVoorbeeld();
+      updateVochtProgress();
+      pasFilterToe();
+      pasBdFilterToe();
+      pasVsFilterToe();
+      pasViFilterToe();
+    }
+
+    function opslaan() {
+      const gewicht = document.getElementById('gewicht').value;
+      if (!gewicht) { alert('Vul eerst een gewicht in.'); return; }
+      const action = bewerkRijNummer ? 'werkMetingBij' : 'voegMetingToe';
+      apiCall(action, {
+        rij: bewerkRijNummer,
+        gewicht,
+        status: document.getElementById('status').value,
+        tijdstip: document.getElementById('tijdstip').value,
+        ufIngesteld: document.getElementById('ufIngesteld').value
+      }).then(d => { renderAlles(d); annuleerBewerken(); }).catch(e => alert(e.message));
+    }
+
+    function opslaanBloeddruk() {
+      const sys = document.getElementById('bovendruk').value;
+      const dia = document.getElementById('onderdruk').value;
+      const hr = document.getElementById('hartslag').value;
+      if (!sys && !dia && !hr) { alert('Vul minimaal één waarde in.'); return; }
+      const action = bdBewerkRijNummer ? 'werkBloeddrukBij' : 'voegBloeddrukToe';
+      apiCall(action, {
+        rij: bdBewerkRijNummer,
+        tijdstip: document.getElementById('bdTijdstip').value,
+        bovendruk: sys,
+        onderdruk: dia,
+        hartslag: hr
+      }).then(d => { renderAlles(d); annuleerBdBewerken(); }).catch(e => alert(e.message));
+    }
+
+    function opslaanVerslag() {
+      const tekst = document.getElementById('verslagTekst').value.trim();
+      if (!geselecteerdeVerpleging.length && !tekst) { alert('Kies een naam of vul een verslag in.'); return; }
+      const action = vsBewerkRijNummer ? 'werkVerslagBij' : 'voegVerslagToe';
+      apiCall(action, {
+        rij: vsBewerkRijNummer,
+        tijdstip: document.getElementById('vsTijdstip').value,
+        verpleging: geselecteerdeVerpleging,
+        tekst
+      }).then(d => { renderAlles(d); annuleerVsBewerken(); }).catch(e => alert(e.message));
+    }
+
+    window.onload = () => {
+      zetHuidigeTijdInInput();
+      updateBdPreview();
+      updateVochtProgress();
+      const savedUrl = localStorage.getItem(STORAGE_URL_KEY);
+      if (savedUrl) document.getElementById('appsScriptUrl').value = savedUrl;
+      const cached = localStorage.getItem(STORAGE_CACHE_KEY);
+      if (cached) {
+        try { renderAlles(JSON.parse(cached)); } catch (_) {}
+      }
+      if (savedUrl) {
+        apiCall('getInitialData', {}).then(renderAlles).catch(() => {});
+      }
+    };
+  </script>
+</body>
+</html>
